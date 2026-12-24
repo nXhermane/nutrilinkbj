@@ -42,7 +42,7 @@
     "@opentelemetry/instrumentation-pg": "0.73.0",
     "@opentelemetry/resources": "2.0.0",
     "@opentelemetry/sdk-trace-node": "2.0.0",
-    "better-auth": "^1.7.14",
+    "better-auth": "^1.7.16",
     "better-auth-adapter-prisma8": "^0.6.1",
     "elysia": "2.0.0-rc.5",
     "elysia-rate-limit": "^5.1.2",
