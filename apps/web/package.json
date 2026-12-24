@@ -1,0 +1,50 @@
+{
+  "name": "@nutrilink/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm run generate:assets && react-router build",
+    "generate:assets": "pnpm exec pwa-assets-generator --config ./pwa-assets.config.ts",
+    "dev": "react-router dev",
+    "dev:host": "react-router dev --host 0.0.0.0 --port 5173 --strictPort",
+    "start": "react-router-serve ./build/server/index.js",
+    "typecheck": "pnpm --filter @nutrilink/api --filter @nutrilink/ui build:types && react-router typegen && tsc"
+  },
+  "dependencies": {
+    "@elysia/eden": "2.0.0-rc.1",
+    "@embedpdf/engine": "^3.5.0",
+    "@embedpdf/react": "^3.5.0",
+    "@hookform/resolvers": "^7.0.3",
+    "@legendapp/state": "^3.0.0-beta.48",
+    "@nutrilink/api": "workspace:*",
+    "@nutrilink/database": "workspace:*",
+    "@nutrilink/ui": "workspace:*",
+    "@react-router/node": "^8.5.1",
+    "@tanstack/react-query": "^5.106.1",
+    "better-auth": "1.7.14",
+    "isbot": "^5",
+    "lucide-react": "^1.68.0",
+    "motion": "^14.14.0",
+    "next-themes": "^0.4.6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-hook-form": "^7.91.0",
+    "react-router": "^8.5.1",
+    "react-zoom-pan-pinch": "^4.4.0",
+    "recharts": "^3.11.0",
+    "typebox": "^1.4.7"
+  },
+  "devDependencies": {
+    "@react-router/dev": "^8.5.1",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/node": "^22",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "@vite-pwa/react-router": "^0.0.6",
+    "elysia": "2.0.0-rc.5",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^7",
+    "vite": "^8.0.3"
+  }
+}

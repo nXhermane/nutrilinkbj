@@ -1,0 +1,4 @@
+preload = ["./src/instrumentation.ts"]
+
+[test]
+preload = ["./src/test/setup-env.ts"]

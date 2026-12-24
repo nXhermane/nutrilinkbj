@@ -1,0 +1,82 @@
+// use prisma-8
+model Patient {
+  id                      String                  @id @onCreate(cuid(2))
+  uniqueNumber            String                  @unique @map("unique_number")
+  pseudonym               String
+  referringNutritionistId String                  @map("referring_nutritionist_id")
+  referringNutritionist   NutritionistProfile     @relation("ReferringNutritionist", fields: [referringNutritionistId], references: [id])
+  status                  PatientStatus           @default(ACTIVE)
+  consentGiven            Boolean                 @default(false) @map("consent_given")
+  consentRecordedAt       DateTime(as: temporal)? @map("consent_recorded_at")
+  createdAt               DateTime(as: temporal)  @default(now()) @map("created_at")
+  updatedAt               DateTime(as: temporal)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  transfers               PatientTransfer[]
+  consultationReports     ConsultationReport[]
+  missions                Mission[]
+
+  @@index([referringNutritionistId, status])
+  @@map("patients")
+}
+
+model PatientTransfer {
+  id                 String                  @id @onCreate(cuid(2))
+  patientId          String                  @map("patient_id")
+  patient            Patient                 @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  fromNutritionistId String                  @map("from_nutritionist_id")
+  fromNutritionist   NutritionistProfile     @relation("TransferFrom", fields: [fromNutritionistId], references: [id])
+  toNutritionistId   String                  @map("to_nutritionist_id")
+  toNutritionist     NutritionistProfile     @relation("TransferTo", fields: [toNutritionistId], references: [id])
+  reason             String?
+  status             TransferStatus          @default(PENDING)
+  requestedAt        DateTime(as: temporal)  @default(now()) @map("requested_at")
+  completedAt        DateTime(as: temporal)? @map("completed_at")
+
+  @@index([patientId, status])
+  @@map("patient_transfers")
+}
+
+model ConsultationReport {
+  id                    String                  @id @onCreate(cuid(2))
+  patientId             String                  @map("patient_id")
+  patient               Patient                 @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  prescriberId          String                  @map("prescriber_id")
+  prescriber            NutritionistProfile     @relation("PrescriberConsultations", fields: [prescriberId], references: [id])
+  status                ReportStatus            @default(DRAFT)
+  patientAge            Int                     @map("patient_age")
+  patientGender         Gender                  @map("patient_gender")
+  weightKg              Numeric(5, 2)           @map("weight_kg")
+  heightCm              Int                     @map("height_cm")
+  bmi                   Numeric(4, 2)
+  allergiesIntolerances String[]                @default([]) @map("allergies_intolerances")
+  associatedPathologies String[]                @default([]) @map("associated_pathologies")
+  dietaryBudgetTier     BudgetTier              @map("dietary_budget_tier")
+  culturalRestrictions  String?                 @map("cultural_restrictions")
+  therapeuticObjectives String                  @map("therapeutic_objectives")
+  clinicalObservations  String                  @map("clinical_observations")
+  previousPlanIds       String[]                @default([]) @map("previous_plan_ids")
+  createdAt             DateTime(as: temporal)  @default(now()) @map("created_at")
+  updatedAt             DateTime(as: temporal)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  lockedAt              DateTime(as: temporal)? @map("locked_at")
+
+  attachments           ReportAttachment[]
+  missions              Mission[]
+
+  @@index([patientId, status])
+  @@map("consultation_reports")
+}
+
+model ReportAttachment {
+  id            String                 @id @onCreate(cuid(2))
+  reportId      String                 @map("report_id")
+  report        ConsultationReport     @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  fileName      String                 @map("file_name")
+  storagePath   String                 @map("storage_path")
+  mimeType      String                 @map("mime_type")
+  fileSizeBytes Int                    @map("file_size_bytes")
+  isAnonymized  Boolean                @default(false) @map("is_anonymized")
+  createdAt     DateTime(as: temporal) @default(now()) @map("created_at")
+
+  @@index([reportId])
+  @@map("report_attachments")
+}

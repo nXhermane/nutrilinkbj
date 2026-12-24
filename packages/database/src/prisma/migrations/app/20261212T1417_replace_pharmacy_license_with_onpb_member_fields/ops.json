@@ -1,0 +1,339 @@
+[
+  {
+    "id": "dropConstraint.pharmacies.pharmacies_license_number_key",
+    "label": "Drop constraint \"pharmacies_license_number_key\" on \"pharmacies\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "pharmacies_license_number_key",
+        "table": "pharmacies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pharmacies_license_number_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pharmacies_license_number_key",
+          "public",
+          "\"public\".\"pharmacies\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"pharmacies_license_number_key\" on \"pharmacies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"pharmacies_license_number_key\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacies\" DROP CONSTRAINT \"pharmacies_license_number_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"pharmacies_license_number_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pharmacies_license_number_key",
+          "public",
+          "\"public\".\"pharmacies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"pharmacies_license_number_key\" on \"pharmacies\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.pharmacies.license_number",
+    "label": "Drop column \"license_number\" from \"pharmacies\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "license_number",
+        "table": "pharmacies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"license_number\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacies", "license_number"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"license_number\" on \"pharmacies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"license_number\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacies\" DROP COLUMN \"license_number\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"license_number\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacies", "license_number"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"license_number\" on \"pharmacies\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.pharmacy_members.onpb_registration_number",
+    "label": "Add column onpb_registration_number to pharmacy_members",
+    "summary": "Adds column onpb_registration_number to table pharmacy_members",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "pharmacy_members"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"onpb_registration_number\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_registration_number"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"onpb_registration_number\" on \"pharmacy_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"onpb_registration_number\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacy_members\" ADD COLUMN \"onpb_registration_number\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"onpb_registration_number\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacy_members\" ALTER COLUMN \"onpb_registration_number\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"onpb_registration_number\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_registration_number"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"onpb_registration_number\" on \"pharmacy_members\""
+        }
+      },
+      {
+        "description": "verify column \"onpb_registration_number\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "pharmacy_members",
+          "onpb_registration_number",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"onpb_registration_number\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_registration_number"]
+      },
+      {
+        "description": "verify column \"onpb_registration_number\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "pharmacy_members",
+          "onpb_registration_number",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.pharmacy_members.onpb_registration_year",
+    "label": "Add column onpb_registration_year to pharmacy_members",
+    "summary": "Adds column onpb_registration_year to table pharmacy_members",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "pharmacy_members"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"onpb_registration_year\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_registration_year"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"onpb_registration_year\" on \"pharmacy_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"onpb_registration_year\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacy_members\" ADD COLUMN \"onpb_registration_year\" int4 DEFAULT (0) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"onpb_registration_year\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacy_members\" ALTER COLUMN \"onpb_registration_year\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"onpb_registration_year\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_registration_year"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"onpb_registration_year\" on \"pharmacy_members\""
+        }
+      },
+      {
+        "description": "verify column \"onpb_registration_year\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_registration_year", "NO"]
+      },
+      {
+        "description": "verify column \"onpb_registration_year\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_registration_year"]
+      },
+      {
+        "description": "verify column \"onpb_registration_year\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "pharmacy_members",
+          "onpb_registration_year",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.pharmacy_members.onpb_section",
+    "label": "Add column onpb_section to pharmacy_members",
+    "summary": "Adds column onpb_section to table pharmacy_members",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "pharmacy_members"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"onpb_section\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_section"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"onpb_section\" on \"pharmacy_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"onpb_section\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacy_members\" ADD COLUMN \"onpb_section\" text DEFAULT ('A') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"onpb_section\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacy_members\" ALTER COLUMN \"onpb_section\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"onpb_section\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_section"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"onpb_section\" on \"pharmacy_members\""
+        }
+      },
+      {
+        "description": "verify column \"onpb_section\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_section", "NO"]
+      },
+      {
+        "description": "verify column \"onpb_section\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_section"]
+      },
+      {
+        "description": "verify column \"onpb_section\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["public", "pharmacy_members", "onpb_section", "text"]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.pharmacy_members.pharmacy_members_onpb_section_check_2141b8fd",
+    "label": "Add check constraint \"pharmacy_members_onpb_section_check_2141b8fd\" on \"pharmacy_members\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "pharmacy_members_onpb_section_check_2141b8fd",
+        "table": "pharmacy_members"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pharmacy_members_onpb_section_check_2141b8fd\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pharmacy_members_onpb_section_check_2141b8fd",
+          "public",
+          "\"public\".\"pharmacy_members\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"pharmacy_members_onpb_section_check_2141b8fd\" on \"pharmacy_members\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"pharmacy_members_onpb_section_check_2141b8fd\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacy_members\" ADD CONSTRAINT \"pharmacy_members_onpb_section_check_2141b8fd\" CHECK (\"onpb_section\" IN ('A', 'B', 'C'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"pharmacy_members_onpb_section_check_2141b8fd\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "pharmacy_members_onpb_section_check_2141b8fd",
+          "public",
+          "\"public\".\"pharmacy_members\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

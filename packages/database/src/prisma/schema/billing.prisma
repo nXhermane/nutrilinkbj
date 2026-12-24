@@ -1,0 +1,67 @@
+// use prisma-8
+model Payment {
+  id               String                  @id @onCreate(cuid(2))
+  missionId        String                  @map("mission_id")
+  mission          Mission                 @relation(fields: [missionId], references: [id])
+  pharmacyId       String                  @map("pharmacy_id")
+  pharmacy         Pharmacy                @relation(fields: [pharmacyId], references: [id])
+  totalAmount      Int                     @map("total_amount")
+  missionFee       Int                     @map("mission_fee")
+  printingFee      Int                     @map("printing_fee")
+  platformFee      Int                     @map("platform_fee")
+  pharmacyFee      Int                     @map("pharmacy_fee")
+  fixedRules       Json                    @map("fixed_rules")
+  status           PaymentStatus           @default(PENDING)
+  paymentMethod    PaymentMethod           @map("payment_method")
+  receiptReference String?                 @map("receipt_reference")
+  isReprint        Boolean                 @default(false) @map("is_reprint")
+  paidAt           DateTime(as: temporal)? @map("paid_at")
+  createdAt        DateTime(as: temporal)  @default(now()) @map("created_at")
+
+  splits           RevenueSplit[]
+  printLogs        PrintLog[]
+
+  @@index([missionId, status])
+  @@index([pharmacyId, status])
+  @@map("payments")
+}
+
+model RevenueSplit {
+  id                String                  @id @onCreate(cuid(2))
+  paymentId         String                  @map("payment_id")
+  payment           Payment                 @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  recipientType     RecipientType           @map("recipient_type")
+  recipientId       String?                 @map("recipient_id")
+  amount            Int
+  status            SplitStatus             @default(DUE)
+  paidAt            DateTime(as: temporal)? @map("paid_at")
+  transferReference String?                 @map("transfer_reference")
+  processedById     String?                 @map("processed_by_id")
+  processedBy       User?                   @relation("SplitProcessedBy", fields: [processedById], references: [id])
+  createdAt         DateTime(as: temporal)  @default(now()) @map("created_at")
+
+  @@index([paymentId])
+  @@index([recipientId, status])
+  @@map("revenue_splits")
+}
+
+model Dispute {
+  id                    String                  @id @onCreate(cuid(2))
+  missionId             String                  @map("mission_id")
+  mission               Mission                 @relation(fields: [missionId], references: [id])
+  openedById            String                  @map("opened_by_id")
+  openedBy              User                    @relation("DisputeOpenedBy", fields: [openedById], references: [id])
+  arbitratedById        String?                 @map("arbitrated_by_id")
+  arbitratedBy          User?                   @relation("DisputeArbitratedBy", fields: [arbitratedById], references: [id])
+  reason                DisputeReason
+  description           String
+  status                DisputeStatus           @default(OPEN)
+  previousMissionStatus MissionStatus           @map("previous_mission_status")
+  resolutionSummary     String?                 @map("resolution_summary")
+  hasRefundImpact       Boolean                 @default(false) @map("has_refund_impact")
+  openedAt              DateTime(as: temporal)  @default(now()) @map("opened_at")
+  closedAt              DateTime(as: temporal)? @map("closed_at")
+
+  @@index([missionId, status])
+  @@map("disputes")
+}

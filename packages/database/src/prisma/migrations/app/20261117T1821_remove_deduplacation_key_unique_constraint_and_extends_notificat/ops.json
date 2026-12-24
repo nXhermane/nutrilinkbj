@@ -1,0 +1,261 @@
+[
+  {
+    "id": "dropConstraint.notifications.notifications_deduplication_key_key",
+    "label": "Drop constraint \"notifications_deduplication_key_key\" on \"notifications\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "notifications_deduplication_key_key",
+        "table": "notifications"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"notifications_deduplication_key_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "notifications_deduplication_key_key",
+          "public",
+          "\"public\".\"notifications\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"notifications_deduplication_key_key\" on \"notifications\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"notifications_deduplication_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"notifications\" DROP CONSTRAINT \"notifications_deduplication_key_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"notifications_deduplication_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "notifications_deduplication_key_key",
+          "public",
+          "\"public\".\"notifications\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"notifications_deduplication_key_key\" on \"notifications\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.notifications.notifications_type_check_9bb6bae1",
+    "label": "Drop check constraint \"notifications_type_check_9bb6bae1\" on \"notifications\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "notifications_type_check_9bb6bae1",
+        "table": "notifications"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"notifications_type_check_9bb6bae1\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "notifications_type_check_9bb6bae1",
+          "public",
+          "\"public\".\"notifications\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"notifications_type_check_9bb6bae1\" on \"notifications\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"notifications_type_check_9bb6bae1\"",
+        "sql": "ALTER TABLE \"public\".\"notifications\" DROP CONSTRAINT \"notifications_type_check_9bb6bae1\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"notifications_type_check_9bb6bae1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "notifications_type_check_9bb6bae1",
+          "public",
+          "\"public\".\"notifications\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"notifications_type_check_9bb6bae1\" on \"notifications\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.disputes.previous_mission_status",
+    "label": "Add column previous_mission_status to disputes",
+    "summary": "Adds column previous_mission_status to table disputes",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "previous_mission_status",
+        "table": "disputes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"previous_mission_status\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "disputes", "previous_mission_status"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"previous_mission_status\" on \"disputes\""
+        }
+      },
+      {
+        "description": "ensure table \"disputes\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"disputes\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "disputes",
+            "column": "previous_mission_status",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"previous_mission_status\"",
+        "sql": "ALTER TABLE \"public\".\"disputes\" ADD COLUMN \"previous_mission_status\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"previous_mission_status\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "disputes", "previous_mission_status"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"previous_mission_status\" on \"disputes\""
+        }
+      },
+      {
+        "description": "verify column \"previous_mission_status\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": ["public", "disputes", "previous_mission_status", "NO"]
+      },
+      {
+        "description": "verify column \"previous_mission_status\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["public", "disputes", "previous_mission_status", "text"]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.disputes.disputes_previous_mission_status_check_788e931b",
+    "label": "Add check constraint \"disputes_previous_mission_status_check_788e931b\" on \"disputes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "disputes_previous_mission_status_check_788e931b",
+        "table": "disputes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"disputes_previous_mission_status_check_788e931b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "disputes_previous_mission_status_check_788e931b",
+          "public",
+          "\"public\".\"disputes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"disputes_previous_mission_status_check_788e931b\" on \"disputes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"disputes_previous_mission_status_check_788e931b\"",
+        "sql": "ALTER TABLE \"public\".\"disputes\" ADD CONSTRAINT \"disputes_previous_mission_status_check_788e931b\" CHECK (\"previous_mission_status\" IN ('OPEN', 'APPLICATIONS_RECEIVED', 'AWAITING_REPORT', 'IN_PROGRESS', 'PLAN_SUBMITTED', 'PLAN_VALIDATED', 'AVAILABLE_IN_PHARMACY', 'PICKED_UP', 'CANCELLED', 'EXPIRED', 'IN_DISPUTE'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"disputes_previous_mission_status_check_788e931b\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "disputes_previous_mission_status_check_788e931b",
+          "public",
+          "\"public\".\"disputes\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.notifications.notifications_type_check_a39a2871",
+    "label": "Add check constraint \"notifications_type_check_a39a2871\" on \"notifications\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "notifications_type_check_a39a2871",
+        "table": "notifications"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"notifications_type_check_a39a2871\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "notifications_type_check_a39a2871",
+          "public",
+          "\"public\".\"notifications\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"notifications_type_check_a39a2871\" on \"notifications\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"notifications_type_check_a39a2871\"",
+        "sql": "ALTER TABLE \"public\".\"notifications\" ADD CONSTRAINT \"notifications_type_check_a39a2871\" CHECK (\"type\" IN ('MISSION_OPENED', 'MISSION_CANCELLED', 'APPLICATION_RECEIVED', 'APPLICATION_ACCEPTED', 'APPLICATION_REJECTED', 'EXECUTOR_ASSIGNED', 'REPORT_REQUIRED', 'PLAN_SUBMITTED', 'PLAN_VALIDATED', 'PLAN_AVAILABLE', 'PICKUP_CONFIRMED', 'PAYMENT_PROCESSED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"notifications_type_check_a39a2871\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "notifications_type_check_a39a2871",
+          "public",
+          "\"public\".\"notifications\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

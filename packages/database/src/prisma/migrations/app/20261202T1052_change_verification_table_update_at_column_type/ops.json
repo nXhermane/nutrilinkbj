@@ -1,0 +1,48 @@
+[
+  {
+    "id": "alterType.verifications.updated_at",
+    "label": "Alter type of \"verifications\".\"updated_at\" to timestamptz",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "updated_at",
+        "table": "verifications"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "verifications", "updated_at"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_at\" on \"verifications\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"updated_at\" to timestamptz",
+        "sql": "ALTER TABLE \"public\".\"verifications\" ALTER COLUMN \"updated_at\" TYPE timestamptz USING \"updated_at\"::timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_at\" has type \"timestamp with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "verifications",
+          "updated_at",
+          "timestamp with time zone"
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  }
+]

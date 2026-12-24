@@ -1,0 +1,94 @@
+// use prisma-8
+model Mission {
+  id                   String                  @id @onCreate(cuid(2))
+  missionNumber        String                  @unique @map("mission_number")
+  patientId            String                  @map("patient_id")
+  patient              Patient                 @relation(fields: [patientId], references: [id])
+  prescriberId         String                  @map("prescriber_id")
+  prescriber           NutritionistProfile     @relation("PrescribedMissions", fields: [prescriberId], references: [id])
+  executorId           String?                 @map("executor_id")
+  executor             NutritionistProfile?    @relation("ExecutedMissions", fields: [executorId], references: [id])
+  reportId             String?                 @map("report_id")
+  report               ConsultationReport?     @relation(fields: [reportId], references: [id])
+  type                 MissionType
+  status               MissionStatus           @default(OPEN)
+  fixedFee             Int?                    @map("fixed_fee")
+  withdrawalCode       String                  @unique @map("withdrawal_code")
+  submissionDeadline   DateTime(as: temporal)  @map("submission_deadline")
+  pickupDate           DateTime(as: temporal)  @map("pickup_date")
+  pickupExpirationDate DateTime(as: temporal)  @map("pickup_expiration_date")
+  pickupCompletedAt    DateTime(as: temporal)? @map("pickup_completed_at")
+  specialInstructions  String?                 @map("special_instructions")
+  applicationsDeadline DateTime(as: temporal)? @map("applications_deadline")
+  assignedAt           DateTime(as: temporal)? @map("assigned_at")
+  closedAt             DateTime(as: temporal)? @map("closed_at")
+  createdAt            DateTime(as: temporal)  @default(now()) @map("created_at")
+  updatedAt            DateTime(as: temporal)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  applications         Application[]
+  messages             MissionMessage[]
+  review               Review?
+  mealPlan             MealPlan?
+  payments             Payment[]
+  disputes             Dispute[]
+
+  @@index([type, status, createdAt])
+  @@index([prescriberId, status])
+  @@index([executorId, status])
+  @@map("missions")
+}
+
+model Application {
+  id             String                  @id @onCreate(cuid(2))
+  missionId      String                  @map("mission_id")
+  mission        Mission                 @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  nutritionistId String                  @map("nutritionist_id")
+  nutritionist   NutritionistProfile     @relation(fields: [nutritionistId], references: [id], onDelete: Cascade)
+  proposedPrice  Int                     @map("proposed_price")
+  ratingSnapshot Numeric(3, 2)           @map("rating_snapshot")
+  status         ApplicationStatus       @default(SUBMITTED)
+  coverNote      String?                 @map("cover_note")
+  createdAt      DateTime(as: temporal)  @default(now()) @map("created_at")
+  decidedAt      DateTime(as: temporal)? @map("decided_at")
+
+  @@unique([missionId, nutritionistId])
+  @@index([nutritionistId, status])
+  @@map("applications")
+}
+
+model MissionMessage {
+  id        String                  @id @onCreate(cuid(2))
+  missionId String                  @map("mission_id")
+  mission   Mission                 @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  senderId  String                  @map("sender_id")
+  sender    User                    @relation(fields: [senderId], references: [id])
+  content   String
+  isRead    Boolean                 @default(false) @map("is_read")
+  readAt    DateTime(as: temporal)? @map("read_at")
+  createdAt DateTime(as: temporal)  @default(now()) @map("created_at")
+
+  @@index([missionId, createdAt])
+  @@index([missionId, readAt])
+  @@map("mission_messages")
+}
+
+model Review {
+  id                     String                 @id @onCreate(cuid(2))
+  missionId              String                 @unique @map("mission_id")
+  mission                Mission                @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  prescriberId           String                 @map("prescriber_id")
+  prescriber             NutritionistProfile    @relation("PrescriberReviews", fields: [prescriberId], references: [id])
+  executorId             String                 @map("executor_id")
+  executor               NutritionistProfile    @relation("ExecutorReviews", fields: [executorId], references: [id])
+  overallRating          Int                    @map("overall_rating")
+  accuracyRating         Int                    @map("accuracy_rating")
+  budgetComplianceRating Int                    @map("budget_compliance_rating")
+  clarityRating          Int                    @map("clarity_rating")
+  deadlineRating         Int                    @map("deadline_rating")
+  comment                String?
+  status                 ReviewStatus           @default(PUBLISHED)
+  createdAt              DateTime(as: temporal) @default(now()) @map("created_at")
+
+  @@index([executorId, status])
+  @@map("reviews")
+}

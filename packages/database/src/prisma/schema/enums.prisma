@@ -1,0 +1,176 @@
+// use prisma-8
+enum UserRole {
+  NUTRITIONIST
+  PHARMACY
+  ADMIN
+}
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum PharmacyStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum OnpbSection {
+  A
+  B
+  C
+}
+
+enum PatientStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum TransferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum BudgetTier {
+  VERY_LOW
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  LOCKED
+}
+
+enum MissionType {
+  PUBLIC
+  PRIVATE
+}
+
+enum MissionStatus {
+  OPEN
+  APPLICATIONS_RECEIVED
+  AWAITING_REPORT
+  IN_PROGRESS
+  PLAN_SUBMITTED
+  PLAN_VALIDATED
+  AVAILABLE_IN_PHARMACY
+  PICKED_UP
+  CANCELLED
+  EXPIRED
+  IN_DISPUTE
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum PlanStatus {
+  UPLOADED
+  WATERMARKED
+  VALIDATED
+  AVAILABLE
+  DELIVERED
+  REVOKED
+}
+
+enum PlanVersionStatus {
+  PROCESSING
+  WATERMARKED
+  ACCEPTED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  DISTRIBUTED
+  REFUNDED
+  DISPUTED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  MOBILE_MONEY
+}
+
+enum RecipientType {
+  EXECUTOR
+  PLATFORM
+  PHARMACY
+}
+
+enum SplitStatus {
+  DUE
+  PAID
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  DISPUTED
+  MODERATED
+}
+
+enum DisputeReason {
+  SUBMISSION_DELAY
+  UNSUITABLE_PLAN
+  QUALITY_ISSUE
+  PAYMENT_CONTESTATION
+  OTHER
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum NotificationType {
+  MISSION_OPENED
+  MISSION_CANCELLED
+  MISSION_MESSAGE_RECEIVED
+  APPLICATION_RECEIVED
+  APPLICATION_ACCEPTED
+  APPLICATION_REJECTED
+  REPORT_REQUIRED
+  PLAN_SUBMITTED
+  PLAN_VALIDATED
+  PLAN_REJECTED
+  PLAN_AVAILABLE
+  PLAN_REVOKED
+  PICKUP_CONFIRMED
+  PAYMENT_PROCESSED
+  ACCOUNT_SUSPENDED
+  ACCOUNT_REVOKED
+}
+
+enum PushStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum JobResult {
+  SUCCESS
+  FAILURE
+  PARTIAL
+}

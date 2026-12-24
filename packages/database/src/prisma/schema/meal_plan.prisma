@@ -1,0 +1,60 @@
+// use prisma-8
+model MealPlan {
+  id                  String                  @id @onCreate(cuid(2))
+  planNumber          String                  @unique @map("plan_number")
+  missionId           String                  @unique @map("mission_id")
+  mission             Mission                 @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  status              PlanStatus              @default(UPLOADED)
+  qrHmacSignature     String                  @map("qr_hmac_signature")
+  activeVersionNumber Int                     @default(1) @map("active_version_number")
+  availableAt         DateTime(as: temporal)? @map("available_at")
+  firstDeliveredAt    DateTime(as: temporal)? @map("first_delivered_at")
+  createdAt           DateTime(as: temporal)  @default(now()) @map("created_at")
+  updatedAt           DateTime(as: temporal)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  versions            MealPlanVersion[]
+  printLogs           PrintLog[]
+
+  @@map("meal_plans")
+}
+
+model MealPlanVersion {
+  id                  String                  @id @onCreate(cuid(2))
+  mealPlanId          String                  @map("meal_plan_id")
+  mealPlan            MealPlan                @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  version             Int
+  rawFilePath         String                  @map("raw_file_path")
+  watermarkedFilePath String?                 @map("watermarked_file_path")
+  sha256Checksum      String                  @map("sha256_checksum")
+  fileSizeBytes       Int                     @map("file_size_bytes")
+  status              PlanVersionStatus       @default(PROCESSING)
+  rejectionReason     String?                 @map("rejection_reason")
+  uploadedAt          DateTime(as: temporal)  @default(now()) @map("uploaded_at")
+  uploadedById        String                  @map("uploaded_by_id")
+  uploadedBy          User                    @relation(fields: [uploadedById], references: [id])
+  approvedAt          DateTime(as: temporal)? @map("approved_at")
+
+  @@unique([mealPlanId, version])
+  @@map("meal_plan_versions")
+}
+
+model PrintLog {
+  id                 String                  @id @onCreate(cuid(2))
+  mealPlanId         String                  @map("meal_plan_id")
+  mealPlan           MealPlan                @relation(fields: [mealPlanId], references: [id])
+  paymentId          String                  @map("payment_id")
+  payment            Payment                 @relation(fields: [paymentId], references: [id])
+  pharmacyId         String                  @map("pharmacy_id")
+  pharmacy           Pharmacy                @relation(fields: [pharmacyId], references: [id])
+  printedById        String                  @map("printed_by_id")
+  printedBy          User                    @relation(fields: [printedById], references: [id])
+  copyNumber         Int                     @map("copy_number")
+  appliedWatermark   String                  @map("applied_watermark")
+  deliveredToPatient Boolean                 @default(false) @map("delivered_to_patient")
+  deliveredAt        DateTime(as: temporal)? @map("delivered_at")
+  createdAt          DateTime(as: temporal)  @default(now()) @map("created_at")
+
+  @@unique([mealPlanId, copyNumber])
+  @@index([pharmacyId, createdAt])
+  @@map("print_logs")
+}

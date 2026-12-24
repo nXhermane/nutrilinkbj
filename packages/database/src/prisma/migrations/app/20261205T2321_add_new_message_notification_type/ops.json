@@ -1,0 +1,147 @@
+[
+  {
+    "id": "dropCheckConstraint.notifications.notifications_type_check_290587d4",
+    "label": "Drop check constraint \"notifications_type_check_290587d4\" on \"notifications\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "notifications_type_check_290587d4",
+        "table": "notifications"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"notifications_type_check_290587d4\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "notifications_type_check_290587d4",
+          "public",
+          "\"public\".\"notifications\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"notifications_type_check_290587d4\" on \"notifications\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"notifications_type_check_290587d4\"",
+        "sql": "ALTER TABLE \"public\".\"notifications\" DROP CONSTRAINT \"notifications_type_check_290587d4\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"notifications_type_check_290587d4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "notifications_type_check_290587d4",
+          "public",
+          "\"public\".\"notifications\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"notifications_type_check_290587d4\" on \"notifications\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.notifications.notifications_type_check_38a6ba46",
+    "label": "Add check constraint \"notifications_type_check_38a6ba46\" on \"notifications\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "notifications_type_check_38a6ba46",
+        "table": "notifications"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"notifications_type_check_38a6ba46\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "notifications_type_check_38a6ba46",
+          "public",
+          "\"public\".\"notifications\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"notifications_type_check_38a6ba46\" on \"notifications\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"notifications_type_check_38a6ba46\"",
+        "sql": "ALTER TABLE \"public\".\"notifications\" ADD CONSTRAINT \"notifications_type_check_38a6ba46\" CHECK (\"type\" IN ('MISSION_OPENED', 'MISSION_CANCELLED', 'MISSION_MESSAGE_RECEIVED', 'APPLICATION_RECEIVED', 'APPLICATION_ACCEPTED', 'APPLICATION_REJECTED', 'REPORT_REQUIRED', 'PLAN_SUBMITTED', 'PLAN_VALIDATED', 'PLAN_REJECTED', 'PLAN_AVAILABLE', 'PLAN_REVOKED', 'PICKUP_CONFIRMED', 'PAYMENT_PROCESSED', 'ACCOUNT_SUSPENDED', 'ACCOUNT_REVOKED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"notifications_type_check_38a6ba46\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "notifications_type_check_38a6ba46",
+          "public",
+          "\"public\".\"notifications\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.mission_messages.mission_messages_mission_id_read_at_idx_1aaed446",
+    "label": "Create index \"mission_messages_mission_id_read_at_idx_1aaed446\" on \"mission_messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "mission_messages_mission_id_read_at_idx_1aaed446",
+        "table": "mission_messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"mission_messages_mission_id_read_at_idx_1aaed446\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mission_messages_mission_id_read_at_idx_1aaed446\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"mission_messages_mission_id_read_at_idx_1aaed446\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"mission_messages_mission_id_read_at_idx_1aaed446\"",
+        "sql": "CREATE INDEX \"mission_messages_mission_id_read_at_idx_1aaed446\" ON \"public\".\"mission_messages\" (\"mission_id\", \"read_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"mission_messages_mission_id_read_at_idx_1aaed446\" exists on \"mission_messages\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"mission_messages_mission_id_read_at_idx_1aaed446\"",
+          "i",
+          "I",
+          "\"public\".\"mission_messages\"",
+          "btree",
+          "[\"mission_id\",\"read_at\"]"
+        ]
+      }
+    ]
+  }
+]

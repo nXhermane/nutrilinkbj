@@ -1,0 +1,36 @@
+{
+  "name": "nutrilink",
+  "version": "1.0.0",
+  "description": "nutrilink",
+  "license": "ISC",
+  "author": "nXhermane",
+  "type": "module",
+  "scripts": {
+    "infra": "docker compose up -d",
+    "worktree:install": "pnpm install --frozen-lockfile",
+    "dev:apps": "pnpm --filter @nutrilink/web --filter @nutrilink/api --parallel dev",
+    "dev": "pnpm run infra && pnpm run dev:apps",
+    "dev:host": "pnpm run infra && node scripts/dev-host.mjs",
+    "dev:tick": "pnpm --filter @nutrilink/api dev:tick",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt --check .",
+    "format:fix": "oxfmt --write .",
+    "test": "pnpm -r run test",
+    "typecheck": "pnpm -r run typecheck",
+    "build:types": "pnpm --filter @nutrilink/api --filter @nutrilink/ui build:types",
+    "ts:stats": "pnpm -r exec tsc --noEmit --extendedDiagnostics",
+    "db:init": "pnpm --filter database db:init",
+    "db:update": "pnpm --filter database db:update",
+    "db:test:init": "pnpm --filter database db:test:init",
+    "db:test:update": "pnpm --filter database db:test:update"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "lefthook": "^2.2.2",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.90.0"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

@@ -1,0 +1,12 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+allowBuilds:
+  esbuild: true
+  lefthook: true
+  protobufjs: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - lucide-react@1.68.0

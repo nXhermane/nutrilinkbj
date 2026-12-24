@@ -1,0 +1,174 @@
+[
+  {
+    "id": "dropConstraint.invitations.invitations_userId_key",
+    "label": "Drop constraint \"invitations_userId_key\" on \"invitations\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "invitations_userId_key",
+        "table": "invitations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"invitations_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "invitations_userId_key",
+          "public",
+          "\"public\".\"invitations\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"invitations_userId_key\" on \"invitations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"invitations_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"invitations\" DROP CONSTRAINT \"invitations_userId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"invitations_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "invitations_userId_key",
+          "public",
+          "\"public\".\"invitations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"invitations_userId_key\" on \"invitations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.pharmacies.contact_email",
+    "label": "Drop NOT NULL on \"pharmacies\".\"contact_email\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contact_email",
+        "table": "pharmacies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contact_email\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "pharmacies", "contact_email"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contact_email\" on \"pharmacies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"contact_email\"",
+        "sql": "ALTER TABLE \"public\".\"pharmacies\" ALTER COLUMN \"contact_email\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contact_email\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": ["public", "pharmacies", "contact_email", "YES"]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.users.name",
+    "label": "Drop NOT NULL on \"users\".\"name\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "name",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"name\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["public", "users", "name"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"name\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"name\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ALTER COLUMN \"name\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"name\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": ["public", "users", "name", "YES"]
+      }
+    ]
+  },
+  {
+    "id": "index.invitations.invitations_userId_idx_a489d58a",
+    "label": "Create index \"invitations_userId_idx_a489d58a\" on \"invitations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "invitations_userId_idx_a489d58a",
+        "table": "invitations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"invitations_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"invitations_userId_idx_a489d58a\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"invitations_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"invitations_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"invitations_userId_idx_a489d58a\" ON \"public\".\"invitations\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"invitations_userId_idx_a489d58a\" exists on \"invitations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"invitations_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"invitations\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  }
+]

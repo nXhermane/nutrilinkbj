@@ -1,0 +1,15 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: oxlint
+      glob: '*.{js,jsx,ts,tsx}'
+      run: pnpm oxlint {staged_files}
+
+    - name: format-fix
+      glob: '*.{js,jsx,ts,tsx,json,css,md,yml}'
+      run: pnpm oxfmt --write {staged_files} && git add {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}

@@ -1,0 +1,79 @@
+// use prisma-8
+model Notification {
+  id               String                  @id @onCreate(cuid(2))
+  recipientId      String                  @map("recipient_id")
+  recipient        User                    @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  type             NotificationType
+  title            String
+  body             String
+  targetId         String                  @map("target_id")
+  targetType       String                  @map("target_type")
+  isRead           Boolean                 @default(false) @map("is_read")
+  readAt           DateTime(as: temporal)? @map("read_at")
+  pushStatus       PushStatus              @default(PENDING) @map("push_status")
+  pushError        String?                 @map("push_error")
+  deduplicationKey String?                 @unique @map("deduplication_key")
+  createdAt        DateTime(as: temporal)  @default(now()) @map("created_at")
+
+  @@index([recipientId, isRead])
+  @@map("notifications")
+}
+
+model PushToken {
+  id         String                 @id @onCreate(cuid(2))
+  userId     String                 @map("user_id")
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fcmToken   String                 @unique @map("fcm_token")
+  deviceInfo String?                @map("device_info")
+  isActive   Boolean                @default(true) @map("is_active")
+  createdAt  DateTime(as: temporal) @default(now()) @map("created_at")
+  updatedAt  DateTime(as: temporal) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  @@index([userId, isActive])
+  @@map("push_tokens")
+}
+
+model AuditLog {
+  id         String                 @id @onCreate(cuid(2))
+  userId     String?                @map("user_id")
+  user       User?                  @relation(fields: [userId], references: [id])
+  action     String
+  resource   String
+  resourceId String                 @map("resource_id")
+  ipAddress  String                 @map("ip_address")
+  userAgent  String?                @map("user_agent")
+  metadata   Json?
+  timestamp  DateTime(as: temporal) @default(now())
+
+  @@index([resource, resourceId, timestamp])
+  @@index([userId, timestamp])
+  @@map("audit_logs")
+}
+
+model JobRun {
+  id             String                  @id @onCreate(cuid(2))
+  taskName       String                  @map("task_name")
+  startedAt      DateTime(as: temporal)  @map("started_at")
+  finishedAt     DateTime(as: temporal)? @map("finished_at")
+  durationMs     Int?                    @map("duration_ms")
+  status         JobResult
+  processedCount Int                     @default(0) @map("processed_count")
+  errorDetails   String?                 @map("error_details")
+
+  @@index([taskName, startedAt])
+  @@map("job_runs")
+}
+
+model BackupRun {
+  id             String                 @id @onCreate(cuid(2))
+  backupDate     DateTime(as: temporal) @default(now()) @map("backup_date")
+  sizeBytes      BigInt                 @map("size_bytes")
+  storageUri     String                 @map("storage_uri")
+  sha256Checksum String                 @map("sha256_checksum")
+  status         JobResult
+  errorDetails   String?                @map("error_details")
+  durationMs     Int                    @map("duration_ms")
+
+  @@index([backupDate])
+  @@map("backup_runs")
+}

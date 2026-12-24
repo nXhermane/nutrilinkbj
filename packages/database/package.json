@@ -1,0 +1,34 @@
+{
+  "name": "@nutrilink/database",
+  "version": "1.0.0",
+  "keywords": [],
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./enums": "./src/enums.ts"
+  },
+  "scripts": {
+    "contract:emit": "prisma contract emit",
+    "generate:enums": "bun run scripts/generate-enums.ts",
+    "generate:models": "bun run scripts/generate-models.ts",
+    "typecheck": "tsc --noEmit",
+    "db:init": "prisma db init",
+    "db:update": "prisma db update",
+    "db:test:init": "prisma db init --db \"${TEST_DATABASE_URL:-postgresql://postgres:postgres@localhost:5432/nutrilink_test}\"",
+    "db:test:update": "prisma db update --db \"${TEST_DATABASE_URL:-postgresql://postgres:postgres@localhost:5432/nutrilink_test}\""
+  },
+  "dependencies": {
+    "@prisma/adapter-neon": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@prisma/orm-postgres": "8.0.0-rc.22",
+    "dotenv": "^18.0.9"
+  },
+  "devDependencies": {
+    "@prisma/cli-engine": "0.9.0",
+    "@types/node": "^26.6.6",
+    "prisma": "8.0.0-rc.30",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,188 @@
+// use prisma-8
+model User {
+  id                  String                  @id
+  name                String?
+  email               String                  @unique
+  emailVerified       Boolean                 @default(false) @map("email_verified")
+  image               String?
+  role                UserRole
+  status              UserStatus              @default(INVITED)
+  twoFactorEnabled    Boolean                 @default(false) @map("two_factor_enabled")
+  lastLoginAt         DateTime(as: temporal)? @map("last_login_at")
+  createdAt           DateTime(as: temporal)  @default(now()) @map("created_at")
+  updatedAt           DateTime(as: temporal)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  deletedAt           DateTime(as: temporal)? @map("deleted_at")
+
+  nutritionistProfile NutritionistProfile?    @relation("UserProfile")
+  pharmacyMember      PharmacyMember?
+  verifiedProfiles    NutritionistProfile[]   @relation("ProfileVerifiedBy")
+  approvedPharmacies  Pharmacy[]              @relation("PharmacyApprovedBy")
+  sentMessages        MissionMessage[]
+  uploadedVersions    MealPlanVersion[]
+  processedSplits     RevenueSplit[]          @relation("SplitProcessedBy")
+  printedLogs         PrintLog[]
+  openedDisputes      Dispute[]               @relation("DisputeOpenedBy")
+  arbitratedDisputes  Dispute[]               @relation("DisputeArbitratedBy")
+  notifications       Notification[]
+  pushTokens          PushToken[]
+  auditLogs           AuditLog[]
+  sessions            Session[]
+  accounts            Account[]
+  twoFactors          TwoFactor[]
+  invitations         Invitation[]            @relation("UserInvitation")
+  sentInvitations     Invitation[]            @relation("AdminInvitations")
+
+  @@map("users")
+}
+
+model Session {
+  id        String                 @id
+  expiresAt DateTime(as: temporal) @map("expires_at")
+  token     String                 @unique
+  createdAt DateTime(as: temporal) @map("created_at")
+  updatedAt DateTime(as: temporal) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  ipAddress String?                @map("ip_address")
+  userAgent String?                @map("user_agent")
+  userId    String                 @map("user_id")
+  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String                  @id
+  accountId             String                  @map("account_id")
+  providerId            String                  @map("provider_id")
+  userId                String                  @map("user_id")
+  accessToken           String?                 @map("access_token")
+  refreshToken          String?                 @map("refresh_token")
+  idToken               String?                 @map("id_token")
+  accessTokenExpiresAt  DateTime(as: temporal)? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime(as: temporal)? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime(as: temporal)  @map("created_at")
+  updatedAt             DateTime(as: temporal)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String                 @id
+  identifier String
+  value      String
+  expiresAt  DateTime(as: temporal) @map("expires_at")
+  createdAt  DateTime(as: temporal) @map("created_at")
+  updatedAt  DateTime(as: temporal) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model TwoFactor {
+  id                      String                  @id
+  secret                  String
+  backupCodes             String                  @map("backup_codes")
+  userId                  String                  @map("user_id")
+  verified                Boolean?                @default(true)
+  failedVerificationCount Int?                    @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime(as: temporal)? @map("locked_until")
+  user                    User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([secret])
+  @@index([userId])
+  @@map("two_factors")
+}
+
+model NutritionistProfile {
+  id                      String                  @id @onCreate(cuid(2))
+  userId                  String                  @unique @map("user_id")
+  user                    User                    @relation("UserProfile", fields: [userId], references: [id], onDelete: Cascade)
+  professionalId          String                  @unique @map("professional_id")
+  firstName               String                  @map("first_name")
+  lastName                String                  @map("last_name")
+  phoneNumber             String                  @map("phone_number")
+  officeAddress           String?                 @map("office_address")
+  city                    String
+  isVerified              Boolean                 @default(false) @map("is_verified")
+  verifiedAt              DateTime(as: temporal)? @map("verified_at")
+  verifiedById            String?                 @map("verified_by_id")
+  verifiedBy              User?                   @relation("ProfileVerifiedBy", fields: [verifiedById], references: [id])
+  isAvailable             Boolean                 @default(true) @map("is_available")
+  defaultFee              Int                     @default(0) @map("default_fee")
+  specialties             String[]                @default([])
+  biography               String?
+  totalExecutedMissions   Int                     @default(0) @map("total_executed_missions")
+  createdAt               DateTime(as: temporal)  @default(now()) @map("created_at")
+  updatedAt               DateTime(as: temporal)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  managedPatients         Patient[]               @relation("ReferringNutritionist")
+  transfersFrom           PatientTransfer[]       @relation("TransferFrom")
+  transfersTo             PatientTransfer[]       @relation("TransferTo")
+  prescribedConsultations ConsultationReport[]    @relation("PrescriberConsultations")
+  prescribedMissions      Mission[]               @relation("PrescribedMissions")
+  executedMissions        Mission[]               @relation("ExecutedMissions")
+  applications            Application[]
+  givenReviews            Review[]                @relation("PrescriberReviews")
+  receivedReviews         Review[]                @relation("ExecutorReviews")
+
+  @@map("nutritionist_profiles")
+}
+
+model Pharmacy {
+  id           String                  @id @onCreate(cuid(2))
+  name         String
+  address      String
+  city         String
+  region       String
+  phoneNumber  String                  @map("phone_number")
+  contactEmail String?                 @map("contact_email")
+  status       PharmacyStatus          @default(PENDING)
+  approvedAt   DateTime(as: temporal)? @map("approved_at")
+  approvedById String?                 @map("approved_by_id")
+  approvedBy   User?                   @relation("PharmacyApprovedBy", fields: [approvedById], references: [id])
+  createdAt    DateTime(as: temporal)  @default(now()) @map("created_at")
+  updatedAt    DateTime(as: temporal)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  members      PharmacyMember[]
+  payments     Payment[]
+  printLogs    PrintLog[]
+
+  @@map("pharmacies")
+}
+
+model PharmacyMember {
+  id                     String                 @id @onCreate(cuid(2))
+  pharmacyId             String                 @map("pharmacy_id")
+  pharmacy               Pharmacy               @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  userId                 String                 @map("user_id") @unique
+  user                   User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  onpbRegistrationNumber String                 @map("onpb_registration_number")
+  onpbSection            OnpbSection            @map("onpb_section")
+  onpbRegistrationYear   Int                    @map("onpb_registration_year")
+  isActive               Boolean                @default(true) @map("is_active")
+  createdAt              DateTime(as: temporal) @default(now()) @map("created_at")
+
+  @@map("pharmacy_members")
+}
+
+model Invitation {
+  id          String                  @id @onCreate(cuid(2))
+  tokenHash   String                  @unique
+  email       String
+  role        UserRole
+  userId      String
+  user        User                    @relation("UserInvitation", fields: [userId], references: [id])
+  invitedById String
+  invitedBy   User                    @relation("AdminInvitations", fields: [invitedById], references: [id])
+  expiresAt   DateTime(as: temporal)
+  usedAt      DateTime(as: temporal)?
+  revokedAt   DateTime(as: temporal)?
+  createdAt   DateTime(as: temporal)  @default(now())
+
+  @@index([userId])
+  @@map("invitations")
+}

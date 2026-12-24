@@ -1,0 +1,30 @@
+name: nutrilink
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    pull_policy: never
+    container_name: nutrilink-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nutrilink
+    ports:
+      - '5432:5432'
+    volumes:
+      - nutrilink_pgdata:/var/lib/postgresql/data
+    entrypoint:
+      - sh
+      - -c
+      - |
+        printf '%s\n' 'CREATE DATABASE nutrilink_test;' > /docker-entrypoint-initdb.d/01-create-test-db.sql
+        exec /usr/local/bin/docker-entrypoint.sh postgres
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d nutrilink']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  nutrilink_pgdata:

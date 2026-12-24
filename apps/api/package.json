@@ -1,0 +1,61 @@
+{
+  "name": "@nutrilink/api",
+  "version": "0.0.1",
+  "module": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./schemas": {
+      "types": "./dist/types/schemas.d.ts",
+      "default": "./src/schemas.ts"
+    }
+  },
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "dev:host": "bun run --watch src/index.ts",
+    "dev:tick": "bun run src/scripts/dev-tick.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "build:types": "tsc -p tsconfig.types.json",
+    "bootstrap:admin": "bun run src/scripts/bootstrap-admin.ts",
+    "bootstrap:admin:prod": "bun --env-file=.env.production run src/scripts/bootstrap-admin.ts",
+    "demo:seed": "bun run src/scripts/seed-local-demo.ts",
+    "local:clean": "bun run src/scripts/clean-local-db.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1163.0",
+    "@aws-sdk/s3-request-presigner": "^3.1163.0",
+    "@axiomhq/js": "^2.0.0",
+    "@elysia/compress": "2.0.0-rc.1",
+    "@elysia/cors": "2.0.0-rc.1",
+    "@elysia/opentelemetry": "2.0.0-rc.0",
+    "@elysia/server-timing": "2.0.0-rc.0",
+    "@getbrevo/brevo": "^6.2.0",
+    "@logtape/elysia": "^2.4.2",
+    "@logtape/logtape": "^2.4.2",
+    "@logtape/pretty": "^2.4.2",
+    "@nutrilink/database": "workspace:*",
+    "@opentelemetry/api": "1.9.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "0.200.0",
+    "@opentelemetry/instrumentation-pg": "0.73.0",
+    "@opentelemetry/resources": "2.0.0",
+    "@opentelemetry/sdk-trace-node": "2.0.0",
+    "better-auth": "^1.7.14",
+    "better-auth-adapter-prisma8": "^0.6.1",
+    "elysia": "2.0.0-rc.5",
+    "elysia-rate-limit": "^5.1.2",
+    "exact-mirror": "^1.2.7",
+    "file-type": "^22.3.0",
+    "lodash": "^4.18.1",
+    "openapi-types": "^12.1.3",
+    "resend": "^6.37.0",
+    "typebox": "^1.4.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/lodash": "^4.17.27",
+    "typescript": "^7"
+  }
+}

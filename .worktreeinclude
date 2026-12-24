@@ -1,0 +1,3 @@
+apps/api/.env
+apps/web/.env
+packages/database/.env

@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+.git
+.github
+.zed
+.opencode
+.agents
+.codegraph
+docs
+tmp
+build
+dist
+.react-router
+*.log
+.env
+.env.local
+.env.*.local
